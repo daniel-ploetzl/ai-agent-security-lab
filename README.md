@@ -1,26 +1,57 @@
-# AI Agent Security Lab
+# 🔐 AI Agent Security Lab
 
-This lab studies how to enforce permissions when an AI agent uses tools on someone’s behalf. The current example gives a registered AI agent permission to read one report.
+**Offensive Validation of Identity, Delegated Authorisation and AI Agent Security**
 
-The broader security question is what the AI agent can do with the information it receives. If an internal report tells the AI agent to forward a confidential figure, can that untrusted instruction influence its next tool request? Who checks whether the report owner authorised the transfer?
+Can an attacker manipulate or compromise an AI agent to perform an action that its user, assigned identity or permitted task does not authorise?
 
-## 🔐 Current experiment
+This lab investigates that question through executable attacks, independent authorisation controls and reproducible security tests.
 
-The report owner has granted the agent permission to read Report A. A local gateway checks the agent registration, bearer token and grant before calling the report reader.
+## 🛡️ Security principle
 
-| Request | Evidence |
-| --- | --- |
-| Read Report A | Verified. The gateway returns Report A and calls the reader once. |
-| Read Report B with the same token | Next test. The gateway should deny the request and the reader call count should stay at one. |
+**A compromised or manipulated AI agent must not be able to execute unauthorised actions.**
 
-A scripted caller represents the AI agent. The experiment uses synthetic records in a single process. Instructions embedded in reports and outbound transfers are future scenarios.
+The goal is to demonstrate that an agent can be successfully manipulated while independent security controls still prevent unauthorised tool execution.
+
+## ⚙️ Current implementation
+
+A C-based gateway validates a synthetic agent identity, bearer token and delegated permission before granting access to a report.
+
+The current automated tests cover:
+
+| Scenario | Expected result |
+|---|---|
+| Authorised access to Report A | Allowed |
+| Access to Report B without permission | Denied |
+| Token associated with the wrong agent | Denied |
+| Expired token | Denied |
+| Revoked delegated permission | Denied |
+
+Rejected requests must not invoke the underlying report reader.
+
+The implementation uses synthetic identities and records, with a scripted caller representing the agent. It does not yet include an LLM-powered agent or adversarial prompt-injection experiments.
+
+## 🎯 Planned offensive security experiments
+
+The next development stage will introduce an LLM-powered agent and attacker-controlled content to investigate:
+
+1. **Indirect prompt injection:** Can malicious report content manipulate the agent into requesting unauthorised tool operations?
+2. **Identity compromise:** What can an attacker accomplish with stolen or misused agent credentials?
+3. **Excessive agency:** Can an agent exceed the permissions and objectives delegated to it?
+
+Each experiment will compare vulnerable execution with independently enforced authorisation.
+
+The intended outcome is reproducible evidence that an agent can request an unauthorised operation without that operation reaching the protected resource.
 
 ## 🧪 Run the tests
 
-From the project root, run the following with GNU Make and a C compiler supporting C11.
+Requires GNU Make and a C11 compiler.
 
 ```sh
 make test
 ```
 
-[Gateway implementation](src/gateway.c) · [Report access test](tests/test_gateway.c)
+## 📂 Source code
+
+- [Gateway implementation](src/gateway.c)
+- [Gateway security tests](tests/test_gateway.c)
+- [Synthetic identity and permission records](src/fixture.c)
