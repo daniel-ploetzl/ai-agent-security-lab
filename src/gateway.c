@@ -1,6 +1,5 @@
-#include "gateway.h"
-
 #include <string.h>
+#include "gateway.h"
 
 const char *gateway_read(const struct gateway *gateway,
                          const struct request *request, uint64_t now)
