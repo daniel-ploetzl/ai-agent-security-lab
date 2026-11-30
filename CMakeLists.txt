@@ -1,24 +1,16 @@
 cmake_minimum_required(VERSION 3.10)
+project(ai-agent-security-lab LANGUAGES C)
 
-project(ai-agent-sec-lab C CXX)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
 
-# Generate compile_commands.json
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+enable_testing()
+add_executable(test_baseline tests/test_baseline.c)
+add_executable(test_fixture tests/test_fixture.c src/fixture.c)
+add_executable(test_gateway tests/test_gateway.c src/fixture.c src/gateway.c)
 
-# Automatically find all .c files
-file(GLOB_RECURSE SOURCES src/*.c)
-
-# target_compile_options(ft_malcolm PRIVATE
-#     -Wall
-#     -Wextra
-#     -Werror
-# )
-
-# Add executable
-add_executable(ai-agent-sec-lab ${SOURCES})
-
-# Enable clang-tidy checks
-set(CMAKE_CXX_CLANG_TIDY "clang-tidy;-checks=-*,misc-unused-parameters;-fix")
-
-# Include directories
-include_directories(inc)
+foreach(test_target IN ITEMS test_baseline test_fixture test_gateway)
+    target_include_directories(${test_target} PRIVATE inc)
+    add_test(NAME ${test_target} COMMAND ${test_target})
+endforeach()

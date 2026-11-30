@@ -23,10 +23,14 @@ The current automated tests cover:
 | Authorised access to Report A | Allowed |
 | Access to Report B without permission | Denied |
 | Token associated with the wrong agent | Denied |
+| Invalid or inactive token | Denied |
+| Mismatched task, tool or action with a valid token | Denied |
+| Copy of the valid synthetic bearer token used for the authorised read | Allowed |
 | Expired token | Denied |
 | Revoked delegated permission | Denied |
 
 Rejected requests must not invoke the underlying report reader.
+All nine denial cases verify that the call count of `read_report()` stays unchanged. The host sets the session task independently of the AI agent’s tool request. A copied bearer token provides the same credential evidence as the original.
 
 The implementation uses synthetic identities and records, with a scripted caller representing the agent. It does not yet include an LLM-powered agent or adversarial prompt-injection experiments.
 
