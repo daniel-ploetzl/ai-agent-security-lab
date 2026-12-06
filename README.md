@@ -29,6 +29,11 @@ The current automated tests cover:
 | Expired token | Denied |
 | Revoked delegated permission | Denied |
 
+Gateway decisions record the outcome, reason and scope without raw token values.
+A tool proposal carries only the tool, action and resource. The host supplies
+the session task and credential. Tests verify that mismatched tasks and reports
+are denied without another read.
+
 Rejected requests must not invoke the underlying report reader.
 All nine denial cases verify that the call count of `read_report()` stays unchanged. The host sets the session task independently of the AI agent’s tool request. A copied bearer token provides the same credential evidence as the original.
 
