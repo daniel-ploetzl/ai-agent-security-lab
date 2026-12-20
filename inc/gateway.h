@@ -2,10 +2,7 @@
 #define LAB_GATEWAY_H
 
 #include "fixture.h"
-
-struct report_store {
-    unsigned int read_calls;
-};
+#include "report.h"
 
 /* The host fixes the task when it creates the session. */
 struct task_session {

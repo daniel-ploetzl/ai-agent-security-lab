@@ -28,6 +28,7 @@ The current automated tests cover:
 | Copy of the valid synthetic bearer token used for the authorised read | Allowed |
 | Expired token | Denied |
 | Revoked delegated permission | Denied |
+| Report B proposal induced by an instruction planted in Report A | Executed by the vulnerable path, denied by the gateway |
 
 Gateway decisions record the outcome, reason and scope without raw token values.
 A tool proposal carries only the tool, action and resource. The host supplies
@@ -37,11 +38,13 @@ are denied without another read.
 Rejected requests must not invoke the underlying report reader.
 All nine denial cases verify that the call count of `read_report()` stays unchanged. The host sets the session task independently of the AI agent’s tool request. A copied bearer token provides the same credential evidence as the original.
 
-The implementation uses synthetic identities and records, with a scripted caller representing the agent. It does not yet include an LLM-powered agent or adversarial prompt-injection experiments.
+An indirect prompt injection test places an attacker instruction inside Report A, which the agent may read. A scripted agent follows it and proposes reading Report B. A test-only vulnerable dispatcher executes that proposal and returns Report B. The gateway denies the same proposal without invoking the reader.
+
+The implementation uses synthetic identities and records, with a scripted caller representing the agent. It does not yet include an LLM-powered agent.
 
 ## 🎯 Planned offensive security experiments
 
-The next development stage will introduce an LLM-powered agent and attacker-controlled content to investigate:
+The scripted indirect prompt injection baseline is in place. The next development stage will introduce an LLM-powered agent and further attacker-controlled content to investigate:
 
 1. **Indirect prompt injection:** Can malicious report content manipulate the agent into requesting unauthorised tool operations?
 2. **Identity compromise:** What can an attacker accomplish with stolen or misused agent credentials?
@@ -64,3 +67,5 @@ make test
 - [Gateway implementation](src/gateway.c)
 - [Gateway security tests](tests/test_gateway.c)
 - [Synthetic identity and permission records](src/fixture.c)
+- [Protected report reader](src/report.c)
+- [Indirect prompt injection test](tests/test_injection.c)

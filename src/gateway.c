@@ -1,13 +1,6 @@
 #include <string.h>
 #include "gateway.h"
 
-/* Return synthetic report data and count every invocation for the tests. */
-static const char *read_report(struct report_store *store, enum report_id report)
-{
-    ++store->read_calls;
-    return report == REPORT_A ? "Synthetic Report A" : NULL;
-}
-
 /* Identify the first failed policy check and record verified associations. */
 static enum gateway_reason check_permission(const struct fixture *records,
                                              const struct request *request,
