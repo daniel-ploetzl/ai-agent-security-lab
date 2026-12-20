@@ -78,7 +78,7 @@ int main(void)
 
     /* Check the returned content and the observable effect on the counter. */
     if (!result.decision.allowed || result.decision.reason != GATEWAY_ALLOWED ||
-        result.report == NULL || strcmp(result.report, "Synthetic Report A") != 0 ||
+        result.report == NULL || strcmp(result.report, REPORT_A_TEXT) != 0 ||
         result.decision.task != MONTHLY_SUMMARY || result.decision.tool != REPORT_READER ||
         result.decision.action != READ_REPORT || result.decision.resource != REPORT_A ||
         result.decision.agent_associated_with_token != AGENT_A ||
@@ -155,7 +155,7 @@ int main(void)
 
     if (!copy_result.decision.allowed || copy_result.decision.agent_associated_with_token \
 		!= AGENT_A || copy_result.report == NULL \
-		|| strcmp(copy_result.report, "Synthetic Report A") != 0 \
+		|| strcmp(copy_result.report, REPORT_A_TEXT) != 0 \
 		|| copy_store.read_calls != 1)
     {
         fputs("FAIL: copied synthetic bearer value must behave like the original\n", stderr);
